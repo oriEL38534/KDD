@@ -1,0 +1,164 @@
+-- בדיקת PlaceId ל-Blade Ball בלבד
+if game.PlaceId ~= 13772392152 then
+	warn("הסקריפט מיועד ל-Blade Ball בלבד!")
+	return
+end
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- ניקוי ממשק ישן
+local pGui = player:WaitForChild("PlayerGui")
+if pGui:FindFirstChild("CyberMenuGui") then
+	pGui.CyberMenuGui:Destroy()
+end
+
+-- יצירת הממשק
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CyberMenuGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = pGui
+
+-- חלון ראשי רחב ומעוצב
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 360, 0, 260)
+mainFrame.Position = UDim2.new(0.05, 0, 0.3, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0, 12)
+frameCorner.Parent = mainFrame
+
+local frameStroke = Instance.new("UIStroke")
+frameStroke.Color = Color3.fromRGB(0, 220, 255)
+frameStroke.Thickness = 2
+frameStroke.Parent = mainFrame
+
+-- כותרת הראשית
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Text = "✦ CYBER CONTROL MENU ✦"
+title.TextColor3 = Color3.fromRGB(0, 240, 255)
+title.BackgroundTransparency = 1
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.Parent = mainFrame
+
+-- סרגל לשוניות (Tabs Container)
+local tabHolder = Instance.new("Frame")
+tabHolder.Size = UDim2.new(0.9, 0, 0, 35)
+tabHolder.Position = UDim2.new(0.05, 0, 0, 45)
+tabHolder.BackgroundTransparency = 1
+tabHolder.Parent = mainFrame
+
+local speedTabBtn = Instance.new("TextButton")
+speedTabBtn.Size = UDim2.new(0.48, 0, 1, 0)
+speedTabBtn.Position = UDim2.new(0, 0, 0, 0)
+speedTabBtn.Text = "⚡ SPEED"
+speedTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedTabBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 220)
+speedTabBtn.Font = Enum.Font.GothamBold
+speedTabBtn.TextSize = 13
+speedTabBtn.Parent = tabHolder
+
+local speedTabCorner = Instance.new("UICorner")
+speedTabCorner.CornerRadius = UDim.new(0, 8)
+speedTabCorner.Parent = speedTabBtn
+
+local jumpTabBtn = Instance.new("TextButton")
+jumpTabBtn.Size = UDim2.new(0.48, 0, 1, 0)
+jumpTabBtn.Position = UDim2.new(0.52, 0, 0, 0)
+jumpTabBtn.Text = "🦘 JUMP"
+jumpTabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+jumpTabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+jumpTabBtn.Font = Enum.Font.GothamBold
+jumpTabBtn.TextSize = 13
+jumpTabBtn.Parent = tabHolder
+
+local jumpTabCorner = Instance.new("UICorner")
+jumpTabCorner.CornerRadius = UDim.new(0, 8)
+jumpTabCorner.Parent = jumpTabBtn
+
+-- דפי התפריטים (Containers)
+local speedFrame = Instance.new("Frame")
+speedFrame.Size = UDim2.new(0.9, 0, 0, 150)
+speedFrame.Position = UDim2.new(0.05, 0, 0, 90)
+speedFrame.BackgroundTransparency = 1
+speedFrame.Visible = true
+speedFrame.Parent = mainFrame
+
+local jumpFrame = Instance.new("Frame")
+jumpFrame.Size = UDim2.new(0.9, 0, 0, 150)
+jumpFrame.Position = UDim2.new(0.05, 0, 0, 90)
+jumpFrame.BackgroundTransparency = 1
+jumpFrame.Visible = false
+jumpFrame.Parent = mainFrame
+
+-- מעבר בין לשוניות
+speedTabBtn.MouseButton1Click:Connect(function()
+	speedFrame.Visible = true
+	jumpFrame.Visible = false
+	speedTabBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 220)
+	speedTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	jumpTabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+	jumpTabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+end)
+
+jumpTabBtn.MouseButton1Click:Connect(function()
+	speedFrame.Visible = false
+	jumpFrame.Visible = true
+	jumpTabBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 220)
+	jumpTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	speedTabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+	speedTabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+end)
+
+-- פונקציה לעדכון הדמות
+local function updateHumanoid(prop, val)
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		if prop == "Speed" then
+			hum.WalkSpeed = val
+		elseif prop == "Jump" then
+			hum.UseJumpPower = true
+			hum.JumpPower = val
+			hum.JumpHeight = (val == 50) and 7.2 or (val / 4)
+		end
+	end
+end
+
+-- יצירת כפתור עיצוב רחב
+local function createActionButton(parentFrame, text, posY, action)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 30)
+	btn.Position = UDim2.new(0, 0, 0, posY)
+	btn.Text = text
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.BackgroundColor3 = Color3.fromRGB(25, 25, 45)
+	btn.TextSize = 12
+	btn.Font = Enum.Font.GothamMedium
+	btn.Parent = parentFrame
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 6)
+	btnCorner.Parent = btn
+
+	btn.MouseButton1Click:Connect(action)
+end
+
+-- כפתורי מהירות (SPEED)
+createActionButton(speedFrame, "🚀 מהירות 30", 0, function() updateHumanoid("Speed", 30) end)
+createActionButton(speedFrame, "⚡ מהירות 100", 36, function() updateHumanoid("Speed", 100) end)
+createActionButton(speedFrame, "🌌 מהירות 200", 72, function() updateHumanoid("Speed", 200) end)
+createActionButton(speedFrame, "🔄 איפוס מהירות (16)", 108, function() updateHumanoid("Speed", 16) end)
+
+-- כפתורי קפיצה (JUMP)
+createActionButton(jumpFrame, "🦘 קפיצה 30", 0, function() updateHumanoid("Jump", 30) end)
+createActionButton(jumpFrame, "🦘 קפיצה 100", 36, function() updateHumanoid("Jump", 100) end)
+createActionButton(jumpFrame, "🦘 קפיצה 200", 72, function() updateHumanoid("Jump", 200) end)
+createActionButton(jumpFrame, "🔄 איפוס קפיצה (50)", 108, function() updateHumanoid("Jump", 50) end)
